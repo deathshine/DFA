@@ -1,0 +1,63 @@
+def run_dfa(input_string, alphabet, transition_function, start_state, accepting_states):
+    current_state = start_state
+    visited_states = [current_state]
+
+    for current_symbol in input_string:
+        if current_symbol not in alphabet:
+            return False, visited_states, f"Symbol '{current_symbol}' is not in alphabet"
+
+        transition_key = (current_state, current_symbol)
+
+        if transition_key not in transition_function:
+            return False, visited_states, f"No transition from state '{current_state}' by symbol '{current_symbol}'"
+
+        current_state = transition_function[transition_key]
+        visited_states.append(current_state)
+
+    is_accepted = current_state in accepting_states
+    return is_accepted, visited_states, None
+
+
+def main():
+    alphabet = {"0", "1"}
+
+    transition_function = {
+        ("q0", "0"): "q1",
+        ("q0", "1"): "q2",
+        ("q2", "0"): "q2",
+        ("q2", "1"): "q2",
+    }
+
+    start_state = "q0"
+    accepting_states = {"q1", "q2"}
+
+    while True:
+        user_input = input("Enter binary number (or exit): ").strip()
+
+        if user_input.lower() == "exit":
+            print("Quitting program.")
+            break
+
+        is_accepted, visited_states, error_message = run_dfa(
+            user_input,
+            alphabet,
+            transition_function,
+            start_state,
+            accepting_states
+        )
+
+        print("Path:", " -> ".join(visited_states))
+
+        if error_message is not None:
+            print("Error:", error_message)
+
+        if is_accepted:
+            print("Accepted")
+        else:
+            print("Not accepted")
+
+        print()
+
+
+if __name__ == "__main__":
+    main()
